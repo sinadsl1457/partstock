@@ -275,6 +275,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertAlreadyMet => 'Already met — fires at the next hourly update';
 
   @override
+  String get updatingPill => 'Updating';
+
+  @override
   String updatedPill(String time) {
     return 'Updated $time';
   }

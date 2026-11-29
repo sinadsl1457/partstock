@@ -79,6 +79,7 @@
   "alertDelete": "Remove alert",
   "alertInvalid": "Enter a number",
   "alertAlreadyMet": "Already met — fires at the next hourly update",
+  "updatingPill": "Updating",
   "updatedPill": "Updated {time}",
   "launchSub": "GPU · RAM · CPU · SSD prices",
   "guideSkip": "Skip",

@@ -273,6 +273,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get alertAlreadyMet => '이미 조건에 맞아 다음 정각 수집 때 바로 울립니다';
 
   @override
+  String get updatingPill => '시세 받는 중';
+
+  @override
   String updatedPill(String time) {
     return '$time 업데이트';
   }

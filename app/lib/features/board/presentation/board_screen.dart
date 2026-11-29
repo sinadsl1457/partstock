@@ -51,7 +51,8 @@ class BoardScreen extends StatelessWidget {
                         const Wordmark(),
                         const SizedBox(width: 12),
                         // 좁은 폰에서는 업데이트 표시가 줄어들며 말줄임(로고는 그대로)
-                        if (updated != null)
+                        // 받는 동안은 도는 표시 + "시세 받는 중", 다 받으면 서버가 수집한 시각
+                        if (updated != null || s.loading)
                           Flexible(
                             child: Align(
                               alignment: Alignment.centerRight,
@@ -64,11 +65,21 @@ class BoardScreen extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const GlowDot(),
+                                    if (s.loading)
+                                      const SizedBox(
+                                        key: Key('board-updating'),
+                                        width: 10,
+                                        height: 10,
+                                        child: CircularProgressIndicator(strokeWidth: 1.6, color: AppColors.accent),
+                                      )
+                                    else
+                                      const GlowDot(),
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
-                                        t.updatedPill(DateFormat.Hm().format(updated.toLocal())),
+                                        s.loading || updated == null
+                                            ? t.updatingPill
+                                            : t.updatedPill(DateFormat.Hm().format(updated.toLocal())),
                                         style: const TextStyle(fontSize: 12, color: AppColors.sub),
                                         overflow: TextOverflow.ellipsis,
                                         maxLines: 1,

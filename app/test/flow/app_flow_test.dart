@@ -1,4 +1,6 @@
 // 화면 흐름: 시세 목록 → 종목 차트 → 별 → 관심 탭. 가짜 저장소(실제 API 응답 예시)로 앱 전체를 띄운다.
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -183,6 +185,36 @@ void main() {
     verify(() => repo.board(any())).called(4); // 시작할 때 네 분류 한 번씩뿐
     expect(find.text('RTX 5070 Ti'), findsNothing);
     expect(find.text('Samsung 990 PRO 1TB'), findsWidgets);
+  });
+
+  testWidgets('새로 받는 동안 업데이트 표시에 도는 표시와 "시세 받는 중", 다 받으면 수집 시각으로 바뀐다', (tester) async {
+    final repo = await setUpDi();
+    final gpu = Completer<Board>();
+    when(() => repo.cachedBoard(any())).thenAnswer((_) => boardFixture()); // 저장된 목록은 먼저 보인다
+    when(() => repo.movers()).thenAnswer((_) async => moversFixture());
+    when(() => repo.board(any())).thenAnswer((_) async => boardFixture());
+    when(() => repo.board(Category.gpu)).thenAnswer((_) => gpu.future);
+    tester.platformDispatcher.localesTestValue = const [Locale('ko')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(PartstockApp(router: createRouter(initialLocation: '/board')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('RTX 5070 Ti'), findsOneWidget);
+    expect(find.byKey(const Key('board-updating')), findsOneWidget);
+    expect(find.text('시세 받는 중'), findsOneWidget);
+    expect(find.textContaining('업데이트'), findsNothing);
+
+    gpu.complete(boardFixture());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('board-updating')), findsNothing);
+    expect(find.text('시세 받는 중'), findsNothing);
+    final updated = boardFixture().updatedAt!.toLocal();
+    final hm = '${updated.hour.toString().padLeft(2, '0')}:${updated.minute.toString().padLeft(2, '0')}';
+    expect(find.text('$hm 업데이트'), findsOneWidget);
   });
 
   testWidgets('시세판에서 빠진 중고 위주 종목은 관심 탭에 "중고 위주", 차트 화면에 이유를 보여 준다', (tester) async {

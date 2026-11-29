@@ -566,6 +566,12 @@ abstract class AppLocalizations {
   /// **'이미 조건에 맞아 다음 정각 수집 때 바로 울립니다'**
   String get alertAlreadyMet;
 
+  /// No description provided for @updatingPill.
+  ///
+  /// In ko, this message translates to:
+  /// **'시세 받는 중'**
+  String get updatingPill;
+
   /// No description provided for @updatedPill.
   ///
   /// In ko, this message translates to:
