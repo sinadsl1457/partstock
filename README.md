@@ -4,7 +4,7 @@
 미국 eBay 새 상품 판매가를 매시간 수집해 종목별 시세로 정리하고, 원하는 가격이 되면 푸시 알림을 보냅니다.
 
 - 웹: https://partstock-two.vercel.app (한국어 `/ko`, 영어 `/en`)
-- 앱: Flutter (Android · iOS), 목표가 알림은 Android
+- 앱: [Google Play](https://play.google.com/store/apps/details?id=com.taektoy.partstock) (Android), Flutter라 iOS도 빌드되지만 스토어 출시는 안 함. 목표가 알림은 Android
 - API: https://32-236-106-139.sslip.io/api/board?category=GPU
 
 **웹**
