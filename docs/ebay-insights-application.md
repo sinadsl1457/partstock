@@ -1,5 +1,7 @@
 # eBay Marketplace Insights API 신청 초안
 
+> **11/29 결론: 신청할 수 없다.** EPN 신청 양식(developer-questionnaire)에서 "Marketplace Insights를 요청하느냐"에 Yes를 누르면 "지금은 이 데이터 접근을 줄 수 없다. 네트워크 전체 제한이라 예외가 없다"가 뜬다. 아래 초안은 기록으로만 둔다. EPN 가입과 캠페인 ID는 그대로 있어서, 제휴 추적은 따로 정하면 넣을 수 있다.
+
 팔린 가격(최근 90일)을 받으려고 신청하는 글의 초안. 제출은 사용자가 직접 한다.
 
 ## 신청 순서 (eBay "Buy APIs Requirements" 페이지 기준, 11/29 확인)
