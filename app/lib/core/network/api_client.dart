@@ -3,7 +3,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 
@@ -50,31 +49,16 @@ class ApiClient {
   }
 
   Future<http.Response> _fetch(http.Request Function() request, {required bool retry}) async {
-    final sw = Stopwatch()..start();
-    _probe('[PROBE] start ${request().url} retry=$retry');
     try {
-      final r = await http.Response.fromStream(await _http.send(request()).timeout(timeout));
-      _probe('[PROBE] ok ${r.statusCode} ${sw.elapsedMilliseconds}ms ${request().url}');
-      return r;
+      return await http.Response.fromStream(await _http.send(request()).timeout(timeout));
     } on TimeoutException {
-      _probe('[PROBE] timeout ${sw.elapsedMilliseconds}ms ${request().url}');
       throw const NetworkFailure();
-    } on SocketException catch (e) {
-      _probe('[PROBE] socket ${sw.elapsedMilliseconds}ms $e');
+    } on SocketException {
       if (retry) return _fetch(request, retry: false);
       throw const NetworkFailure();
-    } on http.ClientException catch (e) {
-      _probe('[PROBE] client ${sw.elapsedMilliseconds}ms $e');
+    } on http.ClientException {
       if (retry) return _fetch(request, retry: false);
       throw const NetworkFailure();
     }
   }
-}
-
-void _probe(String line) {
-  debugPrint(line);
-  try {
-    File('${Directory.systemTemp.path}/probe.log')
-        .writeAsStringSync('${DateTime.now().toIso8601String()} $line\n', mode: FileMode.append);
-  } catch (_) {}
 }
