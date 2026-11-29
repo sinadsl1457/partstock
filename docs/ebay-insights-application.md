@@ -5,18 +5,20 @@
 ## 신청 순서 (eBay "Buy APIs Requirements" 페이지 기준, 11/29 확인)
 
 1. eBay Partner Network(EPN) 계정을 만든다. eBay 계정으로 로그인한다.
-2. EPN 사이트에서 "Buy API Application"을 제출한다. 아래 영어 글을 쓴다.
+2. EPN에 로그인한 채로 Buy API Application 양식을 연다: https://partnernetwork.ebay.com/page/developer-questionnaire 아래 영어 글을 쓴다.
 3. 확인 메일이 오면 답장으로 화면 캡처(mocks)와 데이터 흐름을 보낸다. 첨부할 것:
    - `docs/images/web.png`, `docs/images/app-board.png`, `docs/images/app-ticker.png`
    - 아래 "Data flow" 절
 4. EPN이 10영업일 안에 답한다.
-5. 승인되면 eBay Developer Support에 티켓을 연다.
+5. 승인되면 개발자 계정으로 로그인해 Application Growth Check 티켓을 연다: https://developer.ebay.com/my/support/tickets?tab=app-check
    - 제목: `Buy API Production Access (<eBay 사용자 ID>)`
    - 내용: EPN 사용자 ID, 샌드박스 시험 방법, EPN 승인 메일
 6. 검토, 요청 사항 수정, 계약 서명을 거친 뒤 사용이 열린다. 승인 보장은 없다.
 
+- eBay 직원 답변(커뮤니티): 5번 티켓이 곧 Application Growth Check 양식이다. 양식에서는 eBay에 어떤 사업이 생기는지를 설명해야 한다.
+- 커뮤니티 답변: "가격 비교만 하려는 신청은 승인하지 않는다". 그래서 신청 글은 eBay로 구매자를 보내는 점을 앞에 세우고, 다른 판매처와 비교한 이야기는 뺐다.
+
 확인하지 못한 것:
-- Application Growth Check로도 신청되는지 모른다(페이지가 막혀 있었음).
 - Marketplace Insights 문서 자체는 로그인해야 보인다.
 - API License Agreement의 데이터 보관 조항은 아직 읽지 않았다.
 
@@ -37,7 +39,9 @@ All price data comes from eBay. Today we use the Browse API (EBAY_US, new condit
 
 **Why we need Marketplace Insights**
 
-Browse API returns asking prices of active listings. Unsold, overpriced listings pile up, so asking prices drift above what people actually pay. We compared our numbers with US retail prices. Our prices ran 14 to 20 percent higher for several graphics cards and Intel CPUs. Sold-item prices from Marketplace Insights would let us show what items really sell for on eBay. That makes the eBay price shown to our users more accurate and more trustworthy.
+Our users are PC builders deciding when to buy a part. Today we show asking prices from active listings (Browse API). Asking prices include listings that never sell, so the number we show is often higher than what buyers actually pay on eBay. That makes eBay look more expensive than it is, and users leave to shop elsewhere.
+
+With sold-item prices, we can show "what this part actually sells for on eBay" next to current listings. Users can see that a listing is a good deal and click through to buy it on eBay. Every outbound link carries EPN tracking, so the feature directly drives purchases on eBay.
 
 **Planned usage**
 
