@@ -79,7 +79,7 @@ eBay Marketplace Insights ┘     raw listings discarded      (median, quartiles
 
 ## 승인 뒤 할 일 (EPN 제휴 추적을 넣기로 함, 11/29 사용자 결정)
 
-- 서버가 만드는 eBay 링크에 EPN 추적 값(campid 등)을 붙인다. 웹·앱은 서버 링크를 그대로 쓴다.
+- 서버가 만드는 eBay 링크에 EPN 추적 값을 붙인다(캠페인 ID `5339265227`, 11/29 가입). 웹·앱은 서버 링크를 그대로 쓴다.
 - 웹·앱에 "eBay 링크는 제휴 링크" 고지를 넣는다.
 - 개인정보 처리방침(`/ko/privacy`, `/en/privacy`)을 같이 고친다.
 - Play Console의 광고·데이터 보안 항목을 다시 확인한다.
