@@ -61,6 +61,8 @@ class EbayListingSourceTest {
 		assertThat(listings.get(0).sellerKey()).isEqualTo(listings.get(1).sellerKey()).hasSize(12)
 				.doesNotContain("store");
 		assertThat(listings.get(2).sellerKey()).isNotEqualTo(listings.get(0).sellerKey());
+		// 상품 번호는 판매자가 카탈로그 제품을 고른 글에만 온다
+		assertThat(listings).extracting(Listing::epid).containsExactly("2355139091", null, null);
 		assertThat(source.requestCount()).isEqualTo(1);
 		server.verify();
 	}

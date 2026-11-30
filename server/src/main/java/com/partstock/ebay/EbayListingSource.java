@@ -87,7 +87,7 @@ public class EbayListingSource implements ListingSource {
 			for (ItemSummary item : res.itemSummaries()) {
 				if (item.title() != null && item.price() != null && item.price().value() != null) {
 					String seller = item.seller() == null ? null : sellerKey(item.seller().username());
-					out.add(new Listing(item.title(), toCents(item.price().value()), item.price().currency(), seller));
+					out.add(new Listing(item.title(), toCents(item.price().value()), item.price().currency(), seller, item.epid()));
 				}
 			}
 			if (res.next() == null || offset + PAGE_SIZE >= res.total()) {
@@ -154,7 +154,8 @@ public class EbayListingSource implements ListingSource {
 
 	record SearchResponse(int total, String next, List<ItemSummary> itemSummaries) {}
 
-	record ItemSummary(String title, Price price, Seller seller) {}
+	/** epid: 판매자가 eBay 카탈로그 제품을 골랐을 때만 온다(11/30 실측: 그래픽카드 55~61%, SSD 92%) */
+	record ItemSummary(String title, Price price, Seller seller, String epid) {}
 
 	record Seller(String username) {}
 

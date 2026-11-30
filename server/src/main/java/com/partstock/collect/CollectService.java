@@ -5,6 +5,7 @@ import com.partstock.catalog.Category;
 import com.partstock.catalog.ChipsetDef;
 import com.partstock.catalog.ListingClassifier;
 import com.partstock.catalog.ListingClassifier.Classification;
+import com.partstock.catalog.ProductVotes;
 import com.partstock.collect.CollectResult.Status;
 import com.partstock.collect.ListingSource.Listing;
 import com.partstock.price.DailyPriceStore;
@@ -43,11 +44,13 @@ public class CollectService {
 	private final SnapshotStore snapshots;
 	private final CollectionRunStore runs;
 	private final MarketCheckStore market;
+	private final ProductVoteStore voteStore;
+	private final QualityStore quality;
 	private final Clock clock;
 	private final int minListings;
 
 	public CollectService(ListingSource source, TickerStore tickers, DailyPriceStore prices, SnapshotStore snapshots,
-			CollectionRunStore runs, MarketCheckStore market,
+			CollectionRunStore runs, MarketCheckStore market, ProductVoteStore voteStore, QualityStore quality,
 			Clock clock, @Value("${partstock.collect.min-listings}") int minListings) {
 		this.source = source;
 		this.tickers = tickers;
@@ -55,6 +58,8 @@ public class CollectService {
 		this.snapshots = snapshots;
 		this.runs = runs;
 		this.market = market;
+		this.voteStore = voteStore;
+		this.quality = quality;
 		this.clock = clock;
 		this.minListings = minListings;
 	}
@@ -85,6 +90,8 @@ public class CollectService {
 		Set<String> ensured = new HashSet<>();
 		// 새 상품 글 수 vs 중고 글 수는 하루 한 번(그날 첫 수집). 칩셋마다 eBay 요청 1번 → 하루 약 100번 더
 		boolean checkMarket = !market.checkedOn(day);
+		// 상품 번호 그림자 계산(docs/design-epid.md 1단계): 지난 수집까지 쌓인 투표로 판단한다. 화면 시세에는 안 쓴다
+		ProductVotes votes = ProductVotes.of(voteStore.all());
 
 		for (Category category : Category.values()) {
 			for (ChipsetDef chipset : Catalog.chipsets(category)) {
@@ -105,11 +112,13 @@ public class CollectService {
 
 				Map<String, List<Long>> byTicker = new LinkedHashMap<>();
 				byTicker.put(chipset.key(), new ArrayList<>());
+				ShadowCheck shadow = new ShadowCheck(chipset.key(), votes);
 				for (Listing listing : listings) {
 					if (!"USD".equals(listing.currency())) {
 						continue;
 					}
 					Optional<Classification> c = ListingClassifier.classify(chipset, listing.title());
+					shadow.add(listing, c);
 					if (c.isEmpty()) {
 						continue;
 					}
@@ -121,6 +130,8 @@ public class CollectService {
 						byTicker.computeIfAbsent(key, k -> new ArrayList<>()).add(listing.priceCents());
 					}
 				}
+
+				saveShadow(shadow, hour, at);
 
 				if (checkMarket) {
 					checkMarket(chipset, day, byTicker.get(chipset.key()).size());
@@ -147,6 +158,16 @@ public class CollectService {
 		log.info("수집 {} {}: 칩셋 {} / eBay 요청 {} / 글 {} / 사용 {} / 시세 {}", day, status, calls,
 				source.requestCount() - requestsBefore, seen, used, saved);
 		return result;
+	}
+
+	/** 그림자 숫자 저장. 실패해도 시세 수집은 계속한다(화면 시세와 상관없는 비교용이라) */
+	private void saveShadow(ShadowCheck shadow, Instant hour, Instant at) {
+		try {
+			voteStore.add(shadow.newVotes(), at);
+			quality.upsert(shadow.row(hour, minListings));
+		} catch (RuntimeException e) {
+			log.warn("상품 번호 비교 저장 실패: {}", e.toString());
+		}
 	}
 
 	/** 중고 글도 새 상품과 똑같이(같은 판매자·같은 가격 한 번, 달러만, 제목 검사) 센다. 실패하면 그날은 건너뛴다 */

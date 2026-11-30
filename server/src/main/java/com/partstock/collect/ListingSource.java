@@ -27,11 +27,16 @@ public interface ListingSource {
 	/**
 	 * 시세 계산에 필요한 것만. 글 번호는 받지 않는다(저장 금지 원칙).
 	 * sellerKey: 판매자 이름을 되돌릴 수 없게 바꾼 값. 같은 판매자의 같은 가격 글을 한 번만 세는 데만 쓰고 저장하지 않는다.
+	 * epid: eBay 상품 카탈로그 번호(제품 하나에 하나, 판매 글 번호가 아님). 판매자가 고르지 않았으면 null.
 	 */
-	record Listing(String title, long priceCents, String currency, String sellerKey) {
+	record Listing(String title, long priceCents, String currency, String sellerKey, String epid) {
 
 		public Listing(String title, long priceCents, String currency) {
-			this(title, priceCents, currency, null);
+			this(title, priceCents, currency, null, null);
+		}
+
+		public Listing(String title, long priceCents, String currency, String sellerKey) {
+			this(title, priceCents, currency, sellerKey, null);
 		}
 	}
 

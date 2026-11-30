@@ -1,11 +1,12 @@
 {
-  "_note": "2026-11-21 eBay Browse API 실제 응답(RTX 5070 Ti)에서 3개만 남기고, 판매자·글 번호·사진 등 저장하지 않는 칸은 지움. 마지막 글은 확인용으로 추가. 11/22: 같은 판매자 확인용으로 가짜 판매자 이름을 넣음(실제 이름 아님).",
+  "_note": "2026-11-21 eBay Browse API 실제 응답(RTX 5070 Ti)에서 3개만 남기고, 판매자·글 번호·사진 등 저장하지 않는 칸은 지움. 마지막 글은 확인용으로 추가. 11/22: 같은 판매자 확인용으로 가짜 판매자 이름을 넣음(실제 이름 아님). 11/30: 첫 글에 상품 번호(epid, 11/30 실제 응답의 PNY 5070 Ti OC 번호)를 넣음.",
   "total": 84,
   "limit": 200,
   "offset": 0,
   "itemSummaries": [
     {
       "title": "PNY NVIDIA GeForce RTX 5070 Ti OC Triple Fan Graphics Card 16GB GPU GDDR7 NEW",
+      "epid": "2355139091",
       "price": {
         "value": "1350.00",
         "currency": "USD"

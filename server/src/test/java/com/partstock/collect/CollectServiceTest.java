@@ -42,6 +42,8 @@ class CollectServiceTest {
 		jdbc.sql("delete from price_snapshot").update();
 		jdbc.sql("delete from collection_run").update();
 		jdbc.sql("delete from market_check").update();
+		jdbc.sql("delete from product_vote").update();
+		jdbc.sql("delete from quality_check").update();
 		source.used.clear();
 		source.usedCalls = 0;
 	}
@@ -212,6 +214,54 @@ class CollectServiceTest {
 	List<String> tickerNames(String chipset) {
 		return jdbc.sql("select display_name from ticker where chipset_key = :c")
 				.param("c", chipset).query(String.class).list();
+	}
+
+	/**
+	 * 상품 번호 그림자 수집(docs/design-epid.md 1단계). 세 번 이상 수집에서 제목 규칙이 5060이라고 한 번호(E1)는 5060 제품이 되고,
+	 * 계속 버린 번호(E9, 백플레이트)는 5060이 아니게 된다. 그 뒤로 E1이 붙은 글은 제목이 어떻든 번호 규칙에 들어가고,
+	 * E9가 붙은 글은 제목이 그럴듯해도 빠진다. 화면 시세(daily_price)는 지금 제목 규칙 그대로.
+	 */
+	@Test
+	void 상품_번호_투표가_쌓이면_번호로_판단한_숫자를_따로_남긴다() {
+		source.byChipset.put("rtx-5060", List.of(
+				epid("PNY GeForce RTX 5060 Dual Fan 8GB", 45_000, "E1", "s1"),
+				epid("PNY RTX 5060 OC 8GB GDDR7", 46_000, "E1", "s2"),
+				epid("Aluminum GPU Backplate for GIGABYTE RTX 5060/5050 Low Profile", 3_000, "E9", "s3"),
+				usd("MSI RTX 5060 Ventus 2X", 47_000)));
+		var start = DAY.atStartOfDay(java.time.ZoneOffset.UTC).toInstant();
+		for (int h = 0; h < 3; h++) {
+			collect.collect(start.plusSeconds(3600L * h));
+		}
+		// 투표: E1은 제목 규칙이 고른 종목(pny), E9는 ''(버림)
+		assertThat(jdbc.sql("select ticker_key, listings, runs from product_vote where epid = 'E1'")
+				.query((rs, i) -> rs.getString(1) + ":" + rs.getInt(2) + ":" + rs.getInt(3)).list())
+				.containsExactly("rtx-5060/pny:6:3");
+		assertThat(jdbc.sql("select ticker_key from product_vote where epid = 'E9'").query(String.class).single()).isEmpty();
+
+		// 네 번째 수집: E1인데 제목이 이상한 글(번호가 더함), E9인데 제목이 그럴듯한 글(번호가 뺌)
+		source.byChipset.put("rtx-5060", List.of(
+				epid("PNY GeForce RTX 5060 Dual Fan 8GB", 45_000, "E1", "s1"),
+				epid("PNY Dual Fan 8GB Graphics Card NEW", 44_000, "E1", "s4"),
+				epid("GIGABYTE GeForce RTX 5060 OC Low Profile 8G", 4_000, "E9", "s5"),
+				usd("MSI RTX 5060 Ventus 2X", 47_000)));
+		collect.collect(start.plusSeconds(3600L * 3));
+
+		var q = jdbc.sql("""
+				select listings, with_epid, epid_decided, epid_agree, epid_adds, epid_removes, title_count, a_count, b_count
+				from quality_check where chipset_key = 'rtx-5060' and hour = :h""")
+				.param("h", start.plusSeconds(3600L * 3).atOffset(java.time.ZoneOffset.UTC))
+				.query((rs, i) -> List.of(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5),
+						rs.getInt(6), rs.getInt(7), rs.getInt(8), rs.getInt(9)))
+				.single();
+		// 글 4, 번호 3, 판단 3(E1 둘, E9 하나), 같은 답 1, 번호가 더함 1, 번호가 뺌 1
+		// 제목 규칙 3개(PNY·GIGABYTE·MSI), A = E1 둘 + 번호 없는 MSI = 3, B = E1 둘
+		assertThat(q).containsExactly(4, 3, 3, 1, 1, 1, 3, 3, 2);
+		// 화면 시세는 제목 규칙 그대로(백플레이트처럼 보이지 않는 E9 글도 들어 있음)
+		assertThat(prices.find("rtx-5060", DAY)).hasValueSatisfying(s -> assertThat(s.rawCount()).isEqualTo(3));
+	}
+
+	static Listing epid(String title, long cents, String epid, String seller) {
+		return new Listing(title, cents, "USD", seller, epid);
 	}
 
 	static Listing usd(String title, long cents) {
