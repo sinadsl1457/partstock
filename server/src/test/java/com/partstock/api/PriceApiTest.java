@@ -96,7 +96,7 @@ class PriceApiTest {
 				.andExpect(jsonPath("$.items[2].change.pct").value(5.0))
 				.andExpect(jsonPath("$.items[2].spark", hasSize(3)))
 				.andExpect(jsonPath("$.items[2].links.ebay").value("https://www.ebay.com/sch/i.html?_nkw=RTX%205070%20Ti%20-SUPER&_sacat=27386"
-						+ "&LH_BIN=1&LH_ItemCondition=1000&LH_LocatedIn=1&_salic=1&_fcid=1&_sop=15"))
+						+ "&LH_BIN=1&LH_ItemCondition=1000&LH_PrefLoc=1&_fcid=1&_sop=15"))
 				.andExpect(jsonPath("$.items[2].price.priceCents").isNumber())
 				.andExpect(jsonPath("$.items[2].links.danawa").value("https://search.danawa.com/dsearch.php?query=RTX%205070%20Ti"))
 				// 시세가 없는 칩셋도 목록에는 나온다

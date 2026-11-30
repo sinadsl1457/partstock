@@ -24,6 +24,8 @@ class EbayExcludeTest {
 		assertThat(chipset("rx-7600").ebayExclude()).containsExactly("XT", "7600XT");
 		// 번호가 두 토큰이면 띄어 쓴 쪽만
 		assertThat(chipset("rtx-4070-ti").ebayExclude()).containsExactly("SUPER");
+		// 4070 Super는 뒤가 아니라 가운데에 Ti가 끼는 4070 Ti Super가 같이 나와서(11/30) 따로 뺀다
+		assertThat(chipset("rtx-4070-super").ebayExclude()).containsExactly("TI");
 	}
 
 	@Test

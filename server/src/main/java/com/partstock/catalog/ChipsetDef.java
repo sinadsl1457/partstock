@@ -27,6 +27,13 @@ public record ChipsetDef(
 		return matcher.test(title);
 	}
 
+	/** eBay 바로가기에서 더 뺄 단어. notNext로 만들 수 없는 경우(가운데 끼는 단어)만 */
+	public ChipsetDef alsoExclude(String... words) {
+		var all = new java.util.ArrayList<>(ebayExclude);
+		all.addAll(List.of(words));
+		return new ChipsetDef(key, category, displayName, ebayQuery, matcher, facets, List.copyOf(all));
+	}
+
 	/**
 	 * 그래픽카드 칩셋. 예: gpu("rtx-5070-ti", "RTX 5070 Ti", NVIDIA, List.of("5070", "TI"), Set.of("SUPER"), null, null)
 	 *

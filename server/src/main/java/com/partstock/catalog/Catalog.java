@@ -41,7 +41,8 @@ public final class Catalog {
 			gpu("rtx-4080", "RTX 4080", NVIDIA, List.of("4080"), Set.of("SUPER"), null, null),
 			gpu("rtx-4070-ti-super", "RTX 4070 Ti Super", NVIDIA, List.of("4070", "TI", "SUPER"), Set.of(), null, null),
 			gpu("rtx-4070-ti", "RTX 4070 Ti", NVIDIA, List.of("4070", "TI"), Set.of("SUPER"), null, null),
-			gpu("rtx-4070-super", "RTX 4070 Super", NVIDIA, List.of("4070", "SUPER"), Set.of(), null, null),
+			// eBay는 "RTX 4070 Super"에 4070 Ti Super도 찾아 준다(가운데 Ti라 notNext로는 못 뺌, 11/30)
+			gpu("rtx-4070-super", "RTX 4070 Super", NVIDIA, List.of("4070", "SUPER"), Set.of(), null, null).alsoExclude("TI"),
 			gpu("rtx-4070", "RTX 4070", NVIDIA, List.of("4070"), Set.of("TI", "SUPER"), null, null),
 			gpu("rtx-4060-ti-16gb", "RTX 4060 Ti 16GB", NVIDIA, List.of("4060", "TI"), Set.of(), 16, 8),
 			gpu("rtx-4060-ti-8gb", "RTX 4060 Ti 8GB", NVIDIA, List.of("4060", "TI"), Set.of(), 8, 16),
