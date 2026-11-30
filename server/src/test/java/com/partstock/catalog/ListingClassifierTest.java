@@ -111,6 +111,16 @@ class ListingClassifierTest {
 		assertThat(keys("rx-9070-xt", "XFX Swift AMD Radeon RX 9070XT Triple Fan 16GB GDDR6 HDMI 3xDP")).contains("rx-9070-xt");
 	}
 
+	/** 11/30 점검: 9950X 칸에 워크스테이션 완본체($7,900~8,500)와 미니 PC($1,400)가 8개. 이상값 제거가 막았지만 글이 적은 날엔 샌다 */
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			AVGPC AMD Ryzen 9 9950X AMD Radeon AI PRO R9700 AI Workstation
+			MINISFORUM Mini Workstation MS-A1 AMD Ryzen 9 9950X(16C/32T, up to 5.7GHz)
+			""")
+	void CPU가_들어간_완본체는_버린다(String title) {
+		assertThat(keys("ryzen-9-9950x", title)).isEmpty();
+	}
+
 	@Test
 	void 비교_글처럼_칩셋이_둘_걸리면_버린다() {
 		assertThat(keys("rtx-5070-ti", "RTX 5070 Ti or RTX 5080 Founders Edition")).isEmpty();

@@ -243,7 +243,7 @@ public final class Catalog {
 	/** 메인보드·쿨러 묶음, 엔지니어링 샘플(ES·QS), 완본체 */
 	public static final List<String> CPU_EXCLUDES = List.of(
 			"COMBO", "BUNDLE", "MOTHERBOARD", "MOBO", "ENGINEERING SAMPLE", "ES", "QS", "GAMING PC", "DESKTOP PC",
-			"COMPUTER", "PREBUILT");
+			"COMPUTER", "PREBUILT", "WORKSTATION", "MINI PC"); // 워크스테이션 완본체·미니 PC(11/30, 9950X 칸에 8개)
 
 	/** 외장 케이스·휴대용·여러 개 묶음·노트북 완제품 */
 	public static final List<String> SSD_EXCLUDES = List.of(
