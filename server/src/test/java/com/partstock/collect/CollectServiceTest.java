@@ -90,9 +90,12 @@ class CollectServiceTest {
 		assertThat(prices.find("rtx-5070-ti/msi", DAY)).hasValueSatisfying(s -> assertThat(s.listingCount()).isEqualTo(5));
 		assertThat(prices.find("rtx-5070-ti/msi/gaming-trio", DAY)).hasValueSatisfying(s ->
 				assertThat(s.medianCents()).isEqualTo(86_000));
-		// 3개 미만인 종목은 시세를 비운다
-		assertThat(prices.find("rtx-5070-ti/msi/ventus", DAY)).isEmpty();
-		assertThat(prices.find("rtx-5070-ti/asus", DAY)).isEmpty();
+		// 제조사·모델은 글이 1개여도 시세를 낸다(11/30: 목록에 있는데 "데이터 없음"이면 헷갈림, ZOTAC 5070 Ti는 미국 새 글 2개)
+		assertThat(prices.find("rtx-5070-ti/msi/ventus", DAY)).hasValueSatisfying(s -> {
+			assertThat(s.listingCount()).isEqualTo(1);
+			assertThat(s.priceCents()).isEqualTo(80_000);
+		});
+		assertThat(prices.find("rtx-5070-ti/asus", DAY)).hasValueSatisfying(s -> assertThat(s.listingCount()).isEqualTo(1));
 		// 종목 표에는 판매 글이 있었던 조합이 생긴다
 		assertThat(tickerNames("rtx-5070-ti")).contains("RTX 5070 Ti", "MSI", "Gaming Trio", "Ventus", "ASUS", "TUF Gaming");
 	}
@@ -107,6 +110,7 @@ class CollectServiceTest {
 		source.byChipset.put("rtx-5080", List.of(usd("RTX 5080 a", 100_000)));
 		collect.collect(DAY);
 
+		// 칩셋은 그대로 최소 글 수(여기선 3개) 미만이면 비운다
 		assertThat(prices.find("rtx-5080", DAY)).isEmpty();
 	}
 

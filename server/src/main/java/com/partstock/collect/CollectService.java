@@ -127,7 +127,9 @@ public class CollectService {
 				}
 
 				for (var entry : byTicker.entrySet()) {
-					Optional<PriceStats> stats = PriceStats.of(entry.getValue(), minListings);
+					// 칩셋은 최소 글 수 미만이면 비운다. 제조사·모델은 1개여도 낸다(목록에 이름만 있고 "데이터 없음"이면 헷갈려서, 11/30)
+					int min = entry.getKey().equals(chipset.key()) ? minListings : 1;
+					Optional<PriceStats> stats = PriceStats.of(entry.getValue(), min);
 					if (stats.isPresent()) {
 						prices.upsert(entry.getKey(), day, stats.get());
 						snapshots.upsert(entry.getKey(), hour, stats.get());
