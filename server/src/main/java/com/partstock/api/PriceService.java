@@ -197,9 +197,9 @@ public class PriceService {
 	private List<Child> children(List<QuoteRow> rows, String level, ChipsetDef chipset) {
 		return rows.stream()
 				.filter(r -> level.equals(r.level()))
-				// 시세가 있는 것 먼저, 그 안에서 판매 글 많은 순
-				.sorted(Comparator.comparing((QuoteRow r) -> r.priceCents() == null)
-						.thenComparing(r -> -(r.listingCount() == null ? 0 : r.listingCount())))
+				// 지금 시세가 없는(글 5개 미만) 제조사·모델은 뺀다. 이름만 있고 "데이터 없음"이면 헷갈려서(11/30)
+				.filter(r -> r.priceCents() != null)
+				.sorted(Comparator.comparing((QuoteRow r) -> -(r.listingCount() == null ? 0 : r.listingCount())))
 				.map(r -> {
 					MakerDef m = makerDef(chipset, r.makerKey()).orElse(null);
 					String makerName = m == null ? null : m.displayName();

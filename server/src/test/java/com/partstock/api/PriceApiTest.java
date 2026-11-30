@@ -1,6 +1,7 @@
 package com.partstock.api;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
@@ -251,21 +252,22 @@ class PriceApiTest {
 	}
 
 	@Test
-	void 칩셋_상세는_제조사와_모델을_시세_있는_것부터() throws Exception {
+	void 칩셋_상세는_시세_있는_제조사와_모델만_글_많은_순() throws Exception {
 		put("rtx-5070-ti", NOW, 140_000);
 		put("rtx-5070-ti/msi", NOW, 145_000);
 		put("rtx-5070-ti/msi/gaming-trio", NOW, 150_000);
-		// ventus·asus는 시세 없음(글 부족)
+		put("rtx-5070-ti/msi/ventus", NOW, 146_000);
+		// asus는 시세 없음(글 5개 미만): 목록에서 뺀다(11/30: 이름만 있고 "데이터 없음"이면 헷갈림)
 
 		mvc.perform(get("/api/ticker").param("key", "rtx-5070-ti"))
 				.andExpect(jsonPath("$.ticker.name").value("RTX 5070 Ti"))
 				.andExpect(jsonPath("$.updatedAt").value("2026-11-18T12:00:00Z"))
-				.andExpect(jsonPath("$.makers[*].name", contains("MSI", "ASUS")))
-				.andExpect(jsonPath("$.makers[1].price").value(nullValue()))
-				.andExpect(jsonPath("$.models[*].name", contains("MSI Gaming Trio", "MSI Ventus")))
-				// 사람이 넣은 다나와 상품 번호가 있으면 상품 페이지로
-				.andExpect(jsonPath("$.models[0].links.danawa").value("https://prod.danawa.com/info/?pcode=12345"))
-				.andExpect(jsonPath("$.models[1].links.danawa").value(
+				.andExpect(jsonPath("$.makers[*].name", contains("MSI")))
+				.andExpect(jsonPath("$.models[*].name", containsInAnyOrder("MSI Gaming Trio", "MSI Ventus")))
+				// 사람이 넣은 다나와 상품 번호가 있으면 상품 페이지로, 없으면 검색
+				.andExpect(jsonPath("$.models[?(@.name == 'MSI Gaming Trio')].links.danawa")
+						.value("https://prod.danawa.com/info/?pcode=12345"))
+				.andExpect(jsonPath("$.models[?(@.name == 'MSI Ventus')].links.danawa").value(
 						"https://search.danawa.com/dsearch.php?query=MSI%20RTX%205070%20Ti%20Ventus"));
 	}
 
