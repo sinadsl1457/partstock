@@ -25,6 +25,9 @@ public final class ListingClassifier {
 		if (hits.size() != 1 || !hits.getFirst().key().equals(queried.key())) {
 			return Optional.empty();
 		}
+		if (category == Category.GPU && mentionsOtherGpu(queried, title)) {
+			return Optional.empty();
+		}
 
 		List<MakerDef> makers = Catalog.makers(category).stream().filter(m -> m.matches(title)).toList();
 		if (makers.size() != 1) {
@@ -50,6 +53,26 @@ public final class ListingClassifier {
 			}
 		}
 		return tie ? null : best;
+	}
+
+	private static final java.util.Set<String> GPU_FAMILY = java.util.Set.of("RTX", "GTX", "RX", "GEFORCE", "RADEON");
+
+	/**
+	 * 제목에 검색한 칩셋이 아닌 그래픽카드 번호(RTX 3070, GTX 1080, RX 6800…)가 있는지.
+	 * 종목 목록에 있는 칩셋끼리는 위 hits 검사가 막지만, 목록에 없는 3070은 그냥 지나가서
+	 * "RTX 3070 … (Faster Then 5060)" 글이 5060 시세에 들어갔다(11/30).
+	 * 세대 이름(RTX 50)·제품 번호(RX-97TSWF…)처럼 3~4자리가 아닌 숫자는 보지 않는다.
+	 */
+	private static boolean mentionsOtherGpu(ChipsetDef queried, Title title) {
+		List<String> own = Title.of(queried.displayName()).tokens();
+		List<String> t = title.tokens();
+		for (int i = 0; i + 1 < t.size(); i++) {
+			String next = t.get(i + 1);
+			if (GPU_FAMILY.contains(t.get(i)) && next.matches("\\d{3,4}") && !own.contains(next)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** "NON-ECC"(일반 데스크톱 램)처럼 NON이 붙은 말은 제외어로 보지 않는다 */

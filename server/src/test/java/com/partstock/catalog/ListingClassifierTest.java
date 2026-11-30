@@ -69,6 +69,48 @@ class ListingClassifierTest {
 		assertThat(keys("rtx-5070-ti", title)).isEmpty();
 	}
 
+	/** 11/30 전체 칩셋 점검에서 걸러지지 않은 실제 제목. 쿨러 부품($41)·상자만($340)·수냉 쿨러($199)가 시세에 들어갔다 */
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			rtx-5060 | NIVXE Compatible with GIGABYTE GeForce RTX 5060 OC Low Profile 8G Graphics Ca...
+			rtx-5060 | Compatible with GIGABYTE Geforce RTX 5060 OC Low Profile 8G Graphics Card, Cu...
+			rtx-4090 | Water cooler for ASUS ROG Strix LC GeForce RTX 4090 OC 24GB GDDR6X Graphics Card
+			rx-7600  | Box For AsRock Radeon RX 7600 Steel Legend OC edition,  steel legend graphics
+			""")
+	void 그래픽카드용_부품_글은_버린다(String queried, String title) {
+		assertThat(keys(queried, title)).isEmpty();
+	}
+
+	@Test
+	void 부품을_뜻하지_않는_비슷한_말은_남긴다() {
+		assertThat(keys("rtx-5080", "ASUS TUF Gaming GeForce RTX 5080 16GB GDDR7 RGB G-SYNC Compatible")).contains("rtx-5080");
+		assertThat(keys("rtx-5080", "MSI SUPRIM LIQUID GeForce RTX 5080 16GB GDDR7 Water Cooler DLSS 4")).contains("rtx-5080");
+		assertThat(keys("rtx-5070", "PNY NVIDIA GeForce RTX 5070 OC Triple Fan 12GB GDDR7")).contains("rtx-5070");
+	}
+
+	/**
+	 * 종목 목록에 없는 다른 그래픽카드 번호(3070 등)가 제목에 있으면 버린다. 목록에 있는 칩셋끼리는 위 비교 규칙이 막지만
+	 * 3070은 목록에 없어서 "RTX 3070 … (Faster Then 5060)" 글이 5060 시세에 들어갔다(11/30, $399).
+	 */
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			rtx-5060   | PELADN NVIDIA GeForce RTX 3070 Graphics Card 8GB GDDR6 SEALED (Faster Then 5060)
+			rtx-5070   | Upgrade your RTX 3060 to RTX 5070 MSI Ventus 2X 12GB
+			rx-9070-xt | Sapphire Pulse RX 9070 XT 16GB beats RX 6800
+			rtx-5080   | GTX 1080 Ti vs RTX 5080 ASUS TUF
+			""")
+	void 목록에_없는_다른_그래픽카드_번호가_있으면_버린다(String queried, String title) {
+		assertThat(keys(queried, title)).isEmpty();
+	}
+
+	@Test
+	void 칩셋_번호가_아닌_숫자는_상관없다() {
+		// 세대 이름(RTX 50 series), 모델 번호(RX-97TSWF3B9), 포트 수(3xDP)는 다른 그래픽카드가 아니다
+		assertThat(keys("rtx-5070", "MSI RTX 5070 12G Ventus 2X OC RTX 50 series")).contains("rtx-5070");
+		assertThat(keys("rx-9070-xt", "XFX Swift AMD Radeon RX 9070 XT Triple Fan Gaming Edition RX-97TSWF3B9")).contains("rx-9070-xt");
+		assertThat(keys("rx-9070-xt", "XFX Swift AMD Radeon RX 9070XT Triple Fan 16GB GDDR6 HDMI 3xDP")).contains("rx-9070-xt");
+	}
+
 	@Test
 	void 비교_글처럼_칩셋이_둘_걸리면_버린다() {
 		assertThat(keys("rtx-5070-ti", "RTX 5070 Ti or RTX 5080 Founders Edition")).isEmpty();

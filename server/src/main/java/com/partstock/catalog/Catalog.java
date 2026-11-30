@@ -235,7 +235,10 @@ public final class Catalog {
 	public static final List<String> GPU_EXCLUDES = List.of(
 			"BACKPLATE", "BRACKET", "WATERBLOCK", "WATER BLOCK", "SHROUD", "FAN REPLACEMENT", "COOLER ONLY",
 			"HEATSINK", "GAMING PC", "GAMING DESKTOP", "DESKTOP PC", "COMPUTER", "PREBUILT", "PRE BUILT",
-			"MINI PC", "CABLE", "ADAPTER", "RISER", "STAND", "HOLDER");
+			"MINI PC", "CABLE", "ADAPTER", "RISER", "STAND", "HOLDER",
+			// 그 카드에 맞는 부품: 쿨러 부품($41, 5060)·수냉 쿨러($199, 4090)·상자만($340, 7600). 11/30 전체 점검에서 찾음.
+			// "G-SYNC Compatible", "Water Cooler"(수냉 일체형 카드)처럼 정상 글에도 있는 말은 뒤에 WITH·FOR가 붙을 때만
+			"COMPATIBLE WITH", "COOLER FOR", "BOX FOR", "FAN FOR", "REPLACEMENT FAN");
 
 	/** 메인보드·쿨러 묶음, 엔지니어링 샘플(ES·QS), 완본체 */
 	public static final List<String> CPU_EXCLUDES = List.of(
