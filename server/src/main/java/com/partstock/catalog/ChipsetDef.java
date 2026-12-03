@@ -104,7 +104,17 @@ public record ChipsetDef(
 						.noneMatch(o -> t.contains(List.of(o, "GB")) || t.contains(List.of(o, "G")));
 		String display = "DDR%d %dGB".formatted(ddr, gb);
 		String query = "DDR%d %dGB desktop memory".formatted(ddr, gb);
-		return new ChipsetDef(key, Category.RAM, display, query, matcher, Map.of("ddr", "DDR" + ddr, "pack", "1"), List.of(), query);
+		// 바로가기에서는 다른 용량·묶음 글을 뺀다(위 matcher가 이미 버리는 글). 안 빼면 DDR5 32GB 링크 위쪽이
+		// 2×16GB 묶음과 8GB 글이었다(12/3 사용자: "앱 68.9만원인데 eBay는 30만원대")
+		var exclude = new java.util.ArrayList<String>();
+		RAM_SIZES.stream().filter(o -> o != gb).forEach(o -> exclude.add(o + "GB"));
+		if (gb % 2 == 0) {
+			exclude.add("2x" + gb / 2 + "GB");
+			exclude.add("2x" + gb / 2); // "32GB 2x16 DDR4"처럼 GB 없이 쓴 묶음
+		}
+		exclude.add("KIT");
+		return new ChipsetDef(key, Category.RAM, display, query, matcher, Map.of("ddr", "DDR" + ddr, "pack", "1"),
+				List.copyOf(exclude), query);
 	}
 
 	/** 묶음 표시: "2x16GB"·"(2 x 8GB)"처럼 개수 × , "16GBx2"처럼 용량 × 개수, "2PCS"·"KIT". "1 x 8GB"(1개)는 묶음이 아니다 */

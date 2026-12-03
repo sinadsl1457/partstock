@@ -277,14 +277,14 @@ public class PriceService {
 
 	/**
 	 * " -7600X" 처럼 eBay 검색어 뒤에 붙일 빼기 단어(제조사·모델 링크도 같은 칩셋 이름이라 똑같이 섞인다).
-	 * 그래픽카드는 싼 부품 단어도 뺀다(Catalog.GPU_LINK_EXCLUDES). 두 단어짜리는 따옴표로 묶어야 eBay가 붙은 말로 뺀다.
+	 * 종목마다 다른 모델·다른 용량(ChipsetDef.ebayExclude) + 분류마다 싼 엉뚱한 글(Catalog.linkExcludes).
+	 * 두 단어짜리는 따옴표로 묶어야 eBay가 붙은 말로 뺀다.
 	 */
 	static String ebayExclude(ChipsetDef chipset) {
 		StringBuilder sb = new StringBuilder();
 		chipset.ebayExclude().forEach(w -> sb.append(" -").append(w));
-		if (chipset.category() == Category.GPU) {
-			Catalog.GPU_LINK_EXCLUDES.forEach(w -> sb.append(" -").append(w.contains(" ") ? "\"" + w + "\"" : w));
-		}
+		Catalog.linkExcludes(chipset.category())
+				.forEach(w -> sb.append(" -").append(w.contains(" ") ? "\"" + w + "\"" : w));
 		return sb.toString();
 	}
 

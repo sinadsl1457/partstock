@@ -210,6 +210,9 @@ class ListingClassifierTest {
 			ddr5-16gb | Samsung 16GB DDR5 4800 2PCS Desktop RAM
 			ddr5-16gb | Crucial 16GB DDR4 3200 Desktop Memory
 			ddr5-8gb  | SK Hynix 16GB DDR5 5600MHz PC5-44800 1Rx8 UDIMM Desktop RAM HMCG78AGBUA081N
+			ddr4-32gb | NEW - Samsung 32GB DDR4-2933 PC4-23400 Non ECC Unbuffered 260 Pin
+			ddr5-32gb | Dell Micron KYHG6V 32GB DDR5-5600 CAMM Memory Module for Precision Laptops
+			ddr5-32gb | NEW OEM DELL PRECISION 32GB DDR5 4800Mhz CAMM (RAM Memory Module) KV3H4X-HYM-I
 			""")
 	void 램_1개짜리에_묶음_다른_용량_다른_세대는_넣지_않는다(String chipsetKey, String title) {
 		assertThat(keys(chipsetKey, title)).isEmpty();
@@ -270,6 +273,8 @@ class ListingClassifierTest {
 			AMD - Ryzen 9 9950X3D2 Dual Edition 16-Core - 32-Thread 4.3GHz (5.6GHz Boost)
 			AMD Ryzen 7 9800X3D + ASUS TUF B650 Motherboard Combo
 			Intel Core i9-14900K ES QS Engineering Sample
+			NEW BOX FOR Intel Core i5-14600k NO CPU INCLUDED REPEAT BOX ONLY
+			AMD Ryzen 5 7600X Desktop Processor CPU Retail Boxes Lot (Multiple Units)
 			""")
 	void CPU_다른_제품_묶음_샘플은_버린다(String title) {
 		for (ChipsetDef c : Catalog.CPU_CHIPSETS) {

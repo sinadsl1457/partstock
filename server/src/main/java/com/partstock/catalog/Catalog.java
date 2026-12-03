@@ -241,25 +241,45 @@ public final class Catalog {
 			"COMPATIBLE WITH", "COOLER FOR", "BOX FOR", "FAN FOR", "REPLACEMENT FAN");
 
 	/**
-	 * eBay 바로가기 검색어에서 뺄 싼 부품 단어. 가격 낮은순이라 백플레이트·케이블·상자가 맨 위를 채웠다
-	 * (12/3: 5060 링크 위 20개가 전부 부품). 시세에서 이미 빼는 말만 고른다(우리가 센 카드를 링크가 숨기지 않게).
-	 * 완본체처럼 비싼 글은 싼 순 위로 안 올라와서 넣지 않는다(검색어 길이를 줄이려고).
+	 * eBay 바로가기 검색어에서 뺄 단어(분류마다). 가격 낮은순이라 싼 엉뚱한 글이 맨 위를 채웠다.
+	 * 시세에서 이미 빼는 말만 고른다(우리가 센 글을 링크가 숨기지 않게, EbayExcludeTest로 고정).
+	 * - 그래픽카드: 백플레이트·케이블·상자 같은 부품(12/3: 5060 링크 위 20개가 전부 부품). 완본체처럼 비싼 글은
+	 *   싼 순 위로 안 올라와서 넣지 않는다(검색어 길이를 줄이려고).
+	 * - CPU: 빈 상자(12/3: 265KF·14600K 링크 맨 위가 $21 "BOX ONLY, NO CPU").
+	 * - 램: 노트북·서버용, 여러 개 묶음(12/3: DDR5 32GB 링크 맨 위가 노트북용 CAMM·SODIMM과 2개 묶음).
 	 */
 	public static final List<String> GPU_LINK_EXCLUDES = List.of(
 			"BACKPLATE", "BRACKET", "WATERBLOCK", "SHROUD", "HEATSINK", "CABLE", "ADAPTER", "RISER", "STAND", "HOLDER",
 			"COMPATIBLE WITH", "COOLER FOR", "FAN FOR", "BOX FOR", "REPLACEMENT FAN", "BOX ONLY");
+	public static final List<String> CPU_LINK_EXCLUDES = List.of("BOX ONLY", "NO CPU", "LOT");
+	public static final List<String> RAM_LINK_EXCLUDES = List.of(
+			"SODIMM", "LAPTOP", "NOTEBOOK", "SERVER", "REGISTERED", "RDIMM", "CAMM", "260 PIN", "262 PIN", "LOT");
+
+	public static List<String> linkExcludes(Category category) {
+		return switch (category) {
+			case GPU -> GPU_LINK_EXCLUDES;
+			case CPU -> CPU_LINK_EXCLUDES;
+			case RAM -> RAM_LINK_EXCLUDES;
+			case SSD -> List.of();
+		};
+	}
 
 	/** 메인보드·쿨러 묶음, 엔지니어링 샘플(ES·QS), 완본체 */
 	public static final List<String> CPU_EXCLUDES = List.of(
 			"COMBO", "BUNDLE", "MOTHERBOARD", "MOBO", "ENGINEERING SAMPLE", "ES", "QS", "GAMING PC", "DESKTOP PC",
-			"COMPUTER", "PREBUILT", "WORKSTATION", "MINI PC"); // 워크스테이션 완본체·미니 PC(11/30, 9950X 칸에 8개)
+			"COMPUTER", "PREBUILT", "WORKSTATION", "MINI PC", // 워크스테이션 완본체·미니 PC(11/30, 9950X 칸에 8개)
+			"NO CPU", "LOT"); // 빈 상자("NO CPU INCLUDED"), 여러 개 묶음("Retail Boxes Lot", 12/3)
 
 	/** 외장 케이스·휴대용·여러 개 묶음·노트북 완제품 */
 	public static final List<String> SSD_EXCLUDES = List.of(
 			"ENCLOSURE", "EXTERNAL", "PORTABLE", "USB", "ADAPTER", "LOT", "PACK", "MACBOOK", "DESKTOP PC", "COMPUTER");
 
+	/**
+	 * 노트북용(SODIMM·260/262핀·CAMM), 서버용(ECC·Registered), 여러 개 묶음(LOT).
+	 * 260핀은 DDR4 노트북용, 262핀은 DDR5 노트북용인데 SODIMM이라고 안 쓴 글이 있었다(12/3, DDR4 32GB "260 Pin").
+	 */
 	public static final List<String> RAM_EXCLUDES = List.of(
-			"SODIMM", "SO DIMM", "ECC", "RDIMM", "LRDIMM", "REGISTERED", "SERVER");
+			"SODIMM", "SO DIMM", "ECC", "RDIMM", "LRDIMM", "REGISTERED", "SERVER", "260 PIN", "262 PIN", "CAMM", "LOT");
 
 	public static List<ChipsetDef> chipsets(Category category) {
 		return switch (category) {

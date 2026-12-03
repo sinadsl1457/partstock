@@ -32,16 +32,37 @@ class EbayExcludeTest {
 	void 다른_모델이_없는_종목은_그대로() {
 		assertThat(chipset("ryzen-5-7600x").ebayExclude()).containsExactly("7600X3");
 		assertThat(chipset("rtx-5070-ti").ebayExclude()).containsExactly("SUPER");
-		assertThat(chipset("ddr5-16gb").ebayExclude()).isEmpty();
+		assertThat(chipset("ddr5-2x16gb").ebayExclude()).isEmpty();
 		assertThat(chipset("990-pro-2tb").ebayExclude()).isEmpty();
 	}
 
-	/** 링크에서 빼는 부품 단어는 시세에서도 빼는 말이어야 한다. 아니면 우리가 센 카드를 링크가 숨긴다 */
+	/** 램 1개짜리 링크는 다른 용량·묶음 글을 뺀다(12/3: DDR5 32GB 링크 위쪽이 2×16GB 묶음과 8GB 글) */
 	@Test
-	void 링크에서_빼는_부품_단어는_시세에서도_뺀다() {
-		var counted = new java.util.ArrayList<>(Catalog.GPU_EXCLUDES);
-		counted.addAll(Catalog.COMMON_EXCLUDES);
-		assertThat(counted).containsAll(Catalog.GPU_LINK_EXCLUDES);
+	void 램_1개짜리_링크는_다른_용량과_묶음을_뺀다() {
+		assertThat(chipset("ddr5-32gb").ebayExclude())
+				.containsExactly("4GB", "8GB", "16GB", "24GB", "48GB", "64GB", "96GB", "128GB", "2x16GB", "2x16", "KIT");
+	}
+
+	/**
+	 * 링크에서 빼는 단어가 붙은 제목은 시세에서도 버려야 한다. 아니면 우리가 센 글을 링크가 숨겨서
+	 * 링크 맨 위 가격이 앱 시세보다 비싸 보인다. 종목 이름만 있는 제목은 세고, 거기에 빼는 단어를 붙이면 버리는지 본다.
+	 */
+	@Test
+	void 링크에서_빼는_단어가_붙은_글은_시세에서도_버린다() {
+		for (Category category : Category.values()) {
+			for (ChipsetDef c : Catalog.chipsets(category)) {
+				String base = c.category() == Category.RAM ? c.ebayQuery() : c.displayName();
+				assertThat(ListingClassifier.classify(c, base)).as(base).isPresent();
+				// 다른 모델 단어(7600X·5070TI)는 이름에 붙어 쓰여서 위 테스트로 따로 본다. 램 용량·묶음 단어만 여기서
+				var words = new java.util.ArrayList<>(Catalog.linkExcludes(category));
+				if (category == Category.RAM) {
+					words.addAll(c.ebayExclude());
+				}
+				for (String w : words) {
+					assertThat(ListingClassifier.classify(c, base + " " + w)).as(base + " + " + w).isEmpty();
+				}
+			}
+		}
 	}
 
 	/** SSD 링크는 모델 이름을 따옴표로 묶는다. 안 묶으면 "990 PRO"에 더 싼 일반 990이 섞여 맨 위를 채웠다(12/3) */
