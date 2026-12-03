@@ -21,7 +21,12 @@ public record ChipsetDef(
 		 * eBay 바로가기 검색어에서 뺄 단어(notNext에서 만든다). eBay는 "Ryzen 5 7600"에 7600X도 찾아 주고,
 		 * 싼 순으로 열면 더 싼 7600X가 앞을 다 채웠다(11/25). 수집 검색어에는 안 붙인다(제목 검사로 이미 거름).
 		 */
-		List<String> ebayExclude) {
+		List<String> ebayExclude,
+		/**
+		 * eBay 바로가기 검색어(수집 검색어와 따로). SSD는 모델 이름을 따옴표로 묶는다: 안 묶으면 eBay가 "990 PRO"에서
+		 * PRO를 빼고 더 싼 일반 990(MZ-V9V)까지 찾아 줘서, 싼 순 맨 위가 다른 제품이었다(12/3 사용자 발견).
+		 */
+		String linkQuery) {
 
 	public boolean matches(Title title) {
 		return matcher.test(title);
@@ -31,7 +36,7 @@ public record ChipsetDef(
 	public ChipsetDef alsoExclude(String... words) {
 		var all = new java.util.ArrayList<>(ebayExclude);
 		all.addAll(List.of(words));
-		return new ChipsetDef(key, category, displayName, ebayQuery, matcher, facets, List.copyOf(all));
+		return new ChipsetDef(key, category, displayName, ebayQuery, matcher, facets, List.copyOf(all), linkQuery);
 	}
 
 	/**
@@ -58,7 +63,7 @@ public record ChipsetDef(
 			return otherGb == null || !t.contains(List.of(otherGb.toString(), "GB"));
 		};
 		return new ChipsetDef(key, Category.GPU, displayName, displayName, matcher, Map.of("series", series(vendor, model.get(0))),
-				excludeWords(model, notNext));
+				excludeWords(model, notNext), displayName);
 	}
 
 	/**
@@ -77,7 +82,7 @@ public record ChipsetDef(
 						|| t.contains(List.of(size, "G", "X", "2")));
 		String display = "DDR%d %dGB (2×%dGB)".formatted(ddr, moduleGb * 2, moduleGb);
 		String query = "DDR%d %dGB 2x%dGB desktop".formatted(ddr, moduleGb * 2, moduleGb);
-		return new ChipsetDef(key, Category.RAM, display, query, matcher, Map.of("ddr", "DDR" + ddr, "pack", "2"), List.of());
+		return new ChipsetDef(key, Category.RAM, display, query, matcher, Map.of("ddr", "DDR" + ddr, "pack", "2"), List.of(), query);
 	}
 
 	/** 램 용량 중 흔한 값. 1개짜리 제목에 다른 용량이 같이 있으면(묶음 합계 등) 어느 쪽인지 몰라 뺀다 */
@@ -99,7 +104,7 @@ public record ChipsetDef(
 						.noneMatch(o -> t.contains(List.of(o, "GB")) || t.contains(List.of(o, "G")));
 		String display = "DDR%d %dGB".formatted(ddr, gb);
 		String query = "DDR%d %dGB desktop memory".formatted(ddr, gb);
-		return new ChipsetDef(key, Category.RAM, display, query, matcher, Map.of("ddr", "DDR" + ddr, "pack", "1"), List.of());
+		return new ChipsetDef(key, Category.RAM, display, query, matcher, Map.of("ddr", "DDR" + ddr, "pack", "1"), List.of(), query);
 	}
 
 	/** 묶음 표시: "2x16GB"·"(2 x 8GB)"처럼 개수 × , "16GBx2"처럼 용량 × 개수, "2PCS"·"KIT". "1 x 8GB"(1개)는 묶음이 아니다 */
@@ -155,7 +160,7 @@ public record ChipsetDef(
 			return at >= 0 && !notNext.contains(t.tokenAt(at + model.size()));
 		};
 		return new ChipsetDef(key, Category.CPU, displayName, displayName, matcher,
-				Map.of("brand", brand.name(), "series", series), excludeWords(model, notNext));
+				Map.of("brand", brand.name(), "series", series), excludeWords(model, notNext), displayName);
 	}
 
 	/** SSD 용량(TB). 제목에 다른 용량이 같이 있으면(여러 용량을 한 글에 파는 경우) 뺀다 */
@@ -179,7 +184,24 @@ public record ChipsetDef(
 		};
 		String display = "%s %dTB".formatted(model, tb);
 		return new ChipsetDef(key, Category.SSD, display, display, matcher,
-				Map.of("brand", brand.name(), "capacity", tb + "TB", "iface", iface), excludeWords(modelTokens, notNext));
+				Map.of("brand", brand.name(), "capacity", tb + "TB", "iface", iface), excludeWords(modelTokens, notNext),
+				quoteModel(model, modelTokens) + " " + tb + "TB");
+	}
+
+	/**
+	 * 모델 이름에서 modelTokens에 해당하는 끝부분만 따옴표로 묶는다. "Samsung 990 PRO" → Samsung "990 PRO",
+	 * "WD Black SN850X" → WD Black "SN850X"(WD_BLACK처럼 붙여 쓰는 글이 있어 Black은 안 묶는다).
+	 */
+	static String quoteModel(String model, List<String> modelTokens) {
+		String[] words = model.split(" ");
+		for (int i = words.length - 1; i >= 0; i--) {
+			String tail = String.join(" ", java.util.Arrays.copyOfRange(words, i, words.length));
+			if (Title.of(tail).tokens().equals(modelTokens)) {
+				String head = String.join(" ", java.util.Arrays.copyOfRange(words, 0, i));
+				return (head.isEmpty() ? "" : head + " ") + "\"" + tail + "\"";
+			}
+		}
+		return model;
 	}
 
 	private static boolean hasTb(Title t, int tb) {

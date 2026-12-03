@@ -44,6 +44,20 @@ class EbayExcludeTest {
 		assertThat(counted).containsAll(Catalog.GPU_LINK_EXCLUDES);
 	}
 
+	/** SSD 링크는 모델 이름을 따옴표로 묶는다. 안 묶으면 "990 PRO"에 더 싼 일반 990이 섞여 맨 위를 채웠다(12/3) */
+	@Test
+	void SSD_링크는_모델_이름을_묶는다() {
+		assertThat(chipset("990-pro-1tb").linkQuery()).isEqualTo("Samsung \"990 PRO\" 1TB");
+		assertThat(chipset("990-evo-plus-2tb").linkQuery()).isEqualTo("Samsung \"990 EVO Plus\" 2TB");
+		assertThat(chipset("sn850x-1tb").linkQuery()).isEqualTo("WD Black \"SN850X\" 1TB");
+		assertThat(chipset("p3-plus-1tb").linkQuery()).isEqualTo("Crucial \"P3 Plus\" 1TB");
+		assertThat(chipset("p41-1tb").linkQuery()).isEqualTo("SK hynix Platinum \"P41\" 1TB");
+		// 모든 SSD가 묶여야 한다(모델 이름과 modelTokens가 어긋나면 그대로 남는다)
+		Catalog.chipsets(Category.SSD).forEach(c -> assertThat(c.linkQuery()).as(c.key()).contains("\""));
+		// 다른 분류는 링크 검색어 = 수집 검색어
+		assertThat(chipset("rtx-5070-ti").linkQuery()).isEqualTo(chipset("rtx-5070-ti").ebayQuery());
+	}
+
 	/** 전체 목록을 눈으로 보려고 남긴다: ./gradlew test --tests '*EbayExcludeTest' -i */
 	@Test
 	void 전체_목록() {
