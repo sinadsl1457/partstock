@@ -95,7 +95,11 @@ class PriceApiTest {
 				.andExpect(jsonPath("$.items[2].change.prevAt").value("2026-11-17T11:00:00Z"))
 				.andExpect(jsonPath("$.items[2].change.pct").value(5.0))
 				.andExpect(jsonPath("$.items[2].spark", hasSize(3)))
-				.andExpect(jsonPath("$.items[2].links.ebay").value("https://www.ebay.com/sch/i.html?_nkw=RTX%205070%20Ti%20-SUPER&_sacat=27386"
+				// 싼 순 맨 위를 부품이 채우지 않게 부품 단어를 뺀다(12/3: 5060 링크 위 20개가 전부 부품)
+				.andExpect(jsonPath("$.items[2].links.ebay").value("https://www.ebay.com/sch/i.html?_nkw=RTX%205070%20Ti%20-SUPER"
+						+ "%20-BACKPLATE%20-BRACKET%20-WATERBLOCK%20-SHROUD%20-HEATSINK%20-CABLE%20-ADAPTER%20-RISER%20-STAND%20-HOLDER"
+						+ "%20-%22COMPATIBLE%20WITH%22%20-%22COOLER%20FOR%22%20-%22FAN%20FOR%22%20-%22BOX%20FOR%22"
+						+ "%20-%22REPLACEMENT%20FAN%22%20-%22BOX%20ONLY%22&_sacat=27386"
 						+ "&LH_BIN=1&LH_ItemCondition=1000&LH_PrefLoc=1&_fcid=1&_sop=15"))
 				.andExpect(jsonPath("$.items[2].price.priceCents").isNumber())
 				.andExpect(jsonPath("$.items[2].links.danawa").value("https://search.danawa.com/dsearch.php?query=RTX%205070%20Ti"))

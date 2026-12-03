@@ -36,6 +36,14 @@ class EbayExcludeTest {
 		assertThat(chipset("990-pro-2tb").ebayExclude()).isEmpty();
 	}
 
+	/** 링크에서 빼는 부품 단어는 시세에서도 빼는 말이어야 한다. 아니면 우리가 센 카드를 링크가 숨긴다 */
+	@Test
+	void 링크에서_빼는_부품_단어는_시세에서도_뺀다() {
+		var counted = new java.util.ArrayList<>(Catalog.GPU_EXCLUDES);
+		counted.addAll(Catalog.COMMON_EXCLUDES);
+		assertThat(counted).containsAll(Catalog.GPU_LINK_EXCLUDES);
+	}
+
 	/** 전체 목록을 눈으로 보려고 남긴다: ./gradlew test --tests '*EbayExcludeTest' -i */
 	@Test
 	void 전체_목록() {

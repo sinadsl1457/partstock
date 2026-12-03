@@ -240,6 +240,15 @@ public final class Catalog {
 			// "G-SYNC Compatible", "Water Cooler"(수냉 일체형 카드)처럼 정상 글에도 있는 말은 뒤에 WITH·FOR가 붙을 때만
 			"COMPATIBLE WITH", "COOLER FOR", "BOX FOR", "FAN FOR", "REPLACEMENT FAN");
 
+	/**
+	 * eBay 바로가기 검색어에서 뺄 싼 부품 단어. 가격 낮은순이라 백플레이트·케이블·상자가 맨 위를 채웠다
+	 * (12/3: 5060 링크 위 20개가 전부 부품). 시세에서 이미 빼는 말만 고른다(우리가 센 카드를 링크가 숨기지 않게).
+	 * 완본체처럼 비싼 글은 싼 순 위로 안 올라와서 넣지 않는다(검색어 길이를 줄이려고).
+	 */
+	public static final List<String> GPU_LINK_EXCLUDES = List.of(
+			"BACKPLATE", "BRACKET", "WATERBLOCK", "SHROUD", "HEATSINK", "CABLE", "ADAPTER", "RISER", "STAND", "HOLDER",
+			"COMPATIBLE WITH", "COOLER FOR", "FAN FOR", "BOX FOR", "REPLACEMENT FAN", "BOX ONLY");
+
 	/** 메인보드·쿨러 묶음, 엔지니어링 샘플(ES·QS), 완본체 */
 	public static final List<String> CPU_EXCLUDES = List.of(
 			"COMBO", "BUNDLE", "MOTHERBOARD", "MOBO", "ENGINEERING SAMPLE", "ES", "QS", "GAMING PC", "DESKTOP PC",
